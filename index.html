@@ -130,9 +130,13 @@ function shape(t,f){const s=[14,19,26][t]-(f?3:0),w=[8,10,13][t]-(f?2:0),h=f?w+8
 return`<svg width="64" height="96" viewBox="0 0 80 120" fill="#c6ff3a" stroke="#c6ff3a" stroke-linecap="round" style="flex:none">${f?'<path d="M31 14Q30 2 42 4T52 20L58 32L47 22Z" fill="#ff8ac4" stroke="none"/>':''}<circle cx="40" cy="14" r="9"/><path d="M${40-s} 29Q40 22 ${40+s} 29L${40+w} 55L${40+h} 68H${40-h}L${40-w} 55Z"/><path fill="none" stroke-width="${a}" d="M${40-s} 32L${35-s} 66M${40+s} 32L${45+s} 66M${44-h} 70L30 114M${36+h} 70L50 114"/><path fill="none" stroke="#0c0e12" stroke-width="1.5" d="M40 38V62M34 46h12M35 54h10"/></svg>`}
 
 const $=i=>document.getElementById(i),get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){}};
-let S=get('gym3');
-if(!S){const o=get('gym2')||get('gym1')||{};S={p:{name:'',g:'',auto:true,m:[],goal:1,days:[0,2,4],...o.p},log:o.log||{},w:o.w||[],done:o.done||{},ov:o.ov||{},fin:{},start:o.start,ready:false}}
-const save=()=>{try{localStorage.setItem('gym3',JSON.stringify(S))}catch(e){}};
+let U=get('gym_users')||{},curU=localStorage.getItem('gym_cur')||'u1';
+const blank=()=>({p:{name:'',g:'',age:'',wt:'',ht:'',auto:true,m:[],goal:1,days:[0,2,4]},log:{},w:[],done:{},ov:{},fin:{},start:'',ready:false});
+if(!U[curU]){const o=get('gym3')||get('gym2')||get('gym1');U[curU]=o?{...blank(),...o,p:{...blank().p,...o.p}}:blank();localStorage.setItem('gym_cur',curU)}
+let S=U[curU];
+const save=()=>{U[curU]=S;try{localStorage.setItem('gym_users',JSON.stringify(U));localStorage.setItem('gym_cur',curU)}catch(e){}};
+const swUser=id=>{if(!U[id])U[id]=blank();curU=id;S=U[id];save();tab=S.ready&&S.p.days.length?'home':'setup';step=0;sel=now();mon=date(sel);moving='';msg='';render()};
+
 const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),date=s=>new Date(s+'T12:00'),nice=s=>s.split('-').reverse().join('.');
 const add=(s,n)=>{const d=date(s);d.setDate(d.getDate()+n);return iso(d)},now=()=>iso(new Date),wk=s=>add(s,-date(s).getDay());
 let tab=S.ready&&S.p.days.length?'home':'setup',step=0,sel=now(),mon=date(sel),moving='',msg='';
@@ -154,12 +158,16 @@ const on=x=>x?'on':'';
 function actions(s){if(S.fin[s])return btn('fin',s,'האימון הושלם ✓ (לחיצה לביטול)','main');
 return btn('fin',s,'סיימתי את האימון! ✓','main')+`<div class="row">${btn('skip',s,'דלג')}${btn('move',s,'העבר לתאריך אחר')}</div>`}
 
-function setup(){const p=S.p,pages=[
-()=>`<h2>איך קוראים לך?</h2><input id="nm" maxlength="20" placeholder="לדוגמה: איתמר" value="${p.name}"><div class="row">${btn('g','m','♂ זכר',on(p.g=='m'))}${btn('g','f','♀ נקבה',on(p.g=='f'))}</div>`,
-()=>`<h2>מה היעד?</h2>${G.map((g,i)=>btn('goal',i,`${shape(i,p.g=='f')}<span><b>${g[0]}</b><br><small>${g[2]} סטים × ${g[1]}, מנוחה ${g[3]} שנ׳</small></span>`,'opt '+on(p.goal==i))).join('')}`,
-()=>`<h2>על מה מתמקדים?</h2>${btn('auto',1,'כל הגוף (חלוקה חכמה אוטומטית)','opt '+on(p.auto))}${btn('auto',0,'שרירים ספציפיים','opt '+on(!p.auto))}${p.auto?'':`<div class="wrap">${M.map((m,i)=>btn('m',i,m,on(p.m.includes(i)))).join('')}</div>`}`,
+function setup(){const p=S.p,ul=Object.entries(U),pages=[
+()=>`<h2>פרטים אישיים</h2><input id="nm" maxlength="20" placeholder="שם מלא (לדוגמה: איתמר)" value="${p.name}"><div class="row">${btn('g','m','♂ זכר',on(p.g=='m'))}${btn('g','f','♀ נקבה',on(p.g=='f'))}</div><div class="row" style="margin-top:8px"><input id="ag" type="number" inputmode="numeric" placeholder="גיל" value="${p.age||''}"><input id="wt" inputmode="decimal" placeholder="משקל (ק״ג)" value="${p.wt||''}"><input id="ht" type="number" inputmode="numeric" placeholder="גובה (ס״מ)" value="${p.ht||''}"></div>`,
+()=>`<h2>מה היעד?</h2>${G.map((g,i)=>btn('goal',i,`${shape(i,p.g=='f')}<span><b>${g[0]}</b><br><small>${g[2]} סטים × ${g[1]}, מנוחה ${g[3]} שנ'</small></span>`,'opt '+on(p.goal==i))).join('')}`,
+()=>`<h2>על מה מתמקדים?</h2>${btn('auto',1,'חלוקה חכמה (כל הגוף אוטומטית)','opt '+on(p.auto))}${btn('auto',0,'שרירים ספציפיים','opt '+on(!p.auto))}${p.auto?'':`<div class="wrap">${M.map((m,i)=>btn('m',i,m,on(p.m.includes(i)))).join('')}</div>`}`,
 ()=>`<h2>ימי אימון קבועים</h2><div class="cal">${D.map((d,i)=>btn('d',i,d,on(p.days.includes(i)))).join('')}</div><p style="margin-top:12px">יעד שבועי: ${p.days.length} אימונים</p>`];
-return`<h1>${S.ready?'הגדרות':'בואו נכיר'}</h1><small>שלב ${step+1} מתוך 4</small><div class="card">${pages[step]()}</div><p>${msg}</p><div class="row">${step?btn('back',0,'חזרה'):''}${btn('next',0,step<3?'המשך':'שמירה ובניית התוכנית','main')}</div>`}
+const uBar=ul.length>1||S.ready?`<div class="card" style="padding:10px"><small>החלפת משתמש או הרשמה חדשה</small><div class="wrap" style="margin-top:6px">${ul.map(([id,u])=>btn('usr',id,u.p.name||'משתמש',id==curU?'main':'')).join('')}${btn('newu',0,'+ משתמש חדש')}</div></div>`:'';
+return `${uBar}<h1>${S.ready?'הגדרות ופרופיל':'הרשמה לאפליקציה'}</h1><small>שלב ${step+1} מתוך 4</small><div class="card">${pages[step]()}</div><p>${msg}</p><div class="row">${step?btn('back',0,'חזרה'):''}${btn('next',0,step<3?'המשך':'שמירה ובניית התוכנית','main')}</div>`}
+function home(){const n=S.p.days.length,c=count(wk(now())),ok=c>=n,s=next(),bmi=(S.p.wt&&S.p.ht)?(S.p.wt/((S.p.ht/100)**2)).toFixed(1):'';
+let h=`<div class="row"><div style="flex:4"><h1>היי ${S.p.name}, ${S.p.g=='f'?'מוכנה':'מוכן'} לאימון? 💪</h1><small>${[S.p.age?`גיל ${S.p.age}`:'',S.p.wt?`${S.p.wt} ק"ג`:'',S.p.ht?`${S.p.ht} ס"מ`:'',bmi?`BMI ${bmi}`:''].filter(Boolean).join(' • ')}</small></div>${btn('tab','setup','👤')}${btn('tab','setup','⚙️')}</div>`;
+
 
 function home(){const n=S.p.days.length,c=count(wk(now())),ok=c>=n,s=next();
 let h=`<div class="row"><h1 style="flex:4">היי ${S.p.name}, ${S.p.g=='f'?'מוכנה':'מוכן'} לאימון? 💪</h1>${btn('tab','setup','⚙️')}</div>`;
@@ -213,7 +221,10 @@ const flip=(a,v)=>a.includes(v)?a.filter(x=>x!=v):[...a,v].sort();
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v,n=+v,p=S.p,y=scrollY;let top=false;msg='';
 if(a=='g')p.g=v;else if(a=='auto')p.auto=!!n;else if(a=='m')p.m=flip(p.m,n);else if(a=='goal')p.goal=n;else if(a=='d')p.days=flip(p.days,n);
 else if(a=='back')step--;
-else if(a=='next'){if(step==0&&(!p.name.trim()||!p.g))msg='צריך להזין שם ולבחור זכר או נקבה';else if(step==2&&!p.auto&&!p.m.length)msg='בחרו לפחות שריר אחד';else if(step<3)step++;else if(!p.days.length)msg='בחרו לפחות יום אחד';else{S.ready=true;S.start=S.start||wk(now());for(const k in S.ov)if(k>=now()&&!S.fin[k])delete S.ov[k];tab='home';top=true}}
+else if(a=='next'){if(step==0&&(!p.name.trim()||!p.g||!p.age||!p.wt||!p.ht))msg='נא למלא שם, מגדר, גיל, משקל וגובה';else if(step==2&&!p.auto&&!p.m.length)msg='בחרו לפחות שריר אחד';else if(step<3)step++;else if(!p.days.length)msg='בחרו לפחות יום אחד';else{if(!S.w.length&&p.wt>20)S.w.push({d:now(),kg:+p.wt});S.ready=true;S.start=S.start||wk(now());for(const k in S.ov)if(k>=now()&&!S.fin[k])delete S.ov[k];tab='home';top=true}}
+else if(a=='usr')return swUser(v);
+else if(a=='newu')return swUser('u'+Date.now());
+
 else if(a=='tab'){tab=v;step=0;moving='';top=true;if(v=='work')sel=plan(now())?now():next()||now()}
 else if(a=='start'){sel=v;tab='work';moving='';top=true}
 else if(a=='mon')mon=new Date(mon.getFullYear(),mon.getMonth()+n,1,12);
@@ -229,7 +240,8 @@ else if(a=='rest'){audio();end=n?Date.now()+n*1000:0}
 else if(a=='addw'){const kg=parseFloat($('kg').value.replace(',','.')),d=$('dt').value;if(kg>20&&kg<400&&d)S.w=[...S.w.filter(x=>x.d!=d),{d,kg}].sort((x,y)=>x.d.localeCompare(y.d));else msg='הזינו משקל תקין ותאריך'}
 else if(a=='delw')S.w.splice(n,1);
 save();render();scrollTo(0,top?0:y)});
-document.addEventListener('input',ev=>{if(ev.target.id=='nm'){S.p.name=ev.target.value.replace(/[<>&"]/g,'');save()}});
+document.addEventListener('input',ev=>{const id=ev.target.id,val=ev.target.value.replace(/[<>&"]/g,'');if(id=='nm'){S.p.name=val;save()}else if(id=='ag'){S.p.age=val;save()}else if(id=='wt'){S.p.wt=val.replace(',','.');save()}else if(id=='ht'){S.p.ht=val;save()}});
+
 document.addEventListener('change',ev=>{const t=ev.target,{id,k}=t.dataset;if(!k)return;const l=S.log[id]||(S.log[id]={});let v=t.value.replace(/[<>&"]/g,'');if(k=='s')v=Math.min(10,Math.max(1,parseInt(v)||G[S.p.goal][2]));l[k]=v;save();if(k=='s'){const y=scrollY;render();scrollTo(0,y)}});
 render();
 </script>
