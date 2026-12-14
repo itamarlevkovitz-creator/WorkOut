@@ -188,10 +188,16 @@ ${S.fin[sel]?'':`<div class="row">${btn('swap',i,'אין מכונה / החלף �
 return h+actions(sel)}
 
 function weight(){const w=S.w;let h='<h1>מעקב משקל גוף</h1>';
-if(w.length){const d=w[w.length-1].kg-w[0].kg,v=w.slice(-10),k=v.map(x=>x.kg),lo=Math.min(...k)-1,hi=Math.max(...k)+1;
-h+=`<div class="card"><small>שינוי ממשקל ההתחלה (${w[0].kg} ק״ג)</small><h1>${d>0?'עלייה של ':d<0?'ירידה של ':''}${Math.abs(d).toFixed(1)} ק״ג</h1><svg viewBox="0 0 320 150" width="100%" direction="ltr" fill="#f5f6f8" font-size="10" text-anchor="middle">${v.map((x,i)=>{const bw=300/v.length,X=10+i*bw,H=15+(x.kg-lo)/(hi-lo)*95;return`<rect x="${X+3}" y="${130-H}" width="${bw-6}" height="${H}" rx="6" fill="#3ee0ff"/><text x="${X+bw/2}" y="${125-H}">${x.kg}</text><text x="${X+bw/2}" y="143">${x.d.slice(8)}/${x.d.slice(5,7)}</text>`}).join('')}</svg></div>`}
-h+=`<div class="card"><b>${w.length?'שקילה שבועית':'משקל התחלתי'}</b><div class="row"><input id="kg" inputmode="decimal" placeholder="ק״ג"><input id="dt" type="date" value="${now()}"></div>${btn('addw',0,'שמירת משקל','main')}<p>${msg}</p></div>`;
-return h+w.map((x,i)=>`<div class="row"><span>${nice(x.d)}</span><b>${x.kg} ק״ג</b>${btn('delw',i,'מחיקה')}</div>`).reverse().join('')}
+if(w.length){const lst=w[w.length-1],fst=w[0],prv=w.length>1?w[w.length-2]:lst,dAll=lst.kg-fst.kg,dWk=lst.kg-prv.kg,v=w.slice(-10),k=v.map(x=>x.kg),lo=Math.min(...k)-1,hi=Math.max(...k)+1;
+const tr=(d)=>d>0?`<span style="color:#ff5c6c">↗ +${d.toFixed(1)} ק"ג</span>`:d<0?`<span style="color:#c6ff3a">↘ -${Math.abs(d).toFixed(1)} ק"ג</span>`:'0.0 ק"ג';
+h+=`<div class="card"><small>המשקל האחרון שלך</small><h1 style="font-size:32px;margin:4px 0">${lst.kg} ק"ג</h1></div>
+<div class="row"><div class="card"><small>משקל נוכחי</small><b>${lst.kg} ק"ג</b></div><div class="card"><small>תאריך מדידה אחרונה</small><b>${nice(lst.d)}</b></div></div>
+<div class="row"><div class="card"><small>משבוע שעבר / שקילה קודמת</small><b>${tr(dWk)}</b></div><div class="card"><small>מתחילת התהליך (${fst.kg} ק"ג)</small><b>${tr(dAll)}</b></div></div>
+<div class="card"><b>סיכום אוטומטי</b><p style="margin-top:6px">• ${dAll<0?`ירדת ${Math.abs(dAll).toFixed(1)} ק"ג מאז תחילת התהליך.`:dAll>0?`עלית ${dAll.toFixed(1)} ק"ג מאז תחילת התהליך.`:'המשקל שלך יציב מאז תחילת התהליך.'}</p></div>
+<div class="card"><small>גרף התקדמות שבועי</small><svg viewBox="0 0 320 150" width="100%" direction="ltr" fill="#f5f6f8" font-size="10" text-anchor="middle">${v.map((x,i)=>{const bw=300/v.length,X=10+i*bw,H=15+(x.kg-lo)/(hi-lo)*95;return`<rect x="${X+3}" y="${130-H}" width="${bw-6}" height="${H}" rx="6" fill="#3ee0ff"/><text x="${X+bw/2}" y="${125-H}">${x.kg}</text><text x="${X+bw/2}" y="143">${x.d.slice(8)}/${x.d.slice(5,7)}</text>`}).join('')}</svg></div>`}
+h+=`<div class="card"><b>${w.length?'עדכון שקילה שבועית (מומלץ לעדכן כל שבוע)':'הזנת משקל התחלתי'}</b><div class="row"><input id="kg" inputmode="decimal" placeholder="משקל בק״ג"><input id="dt" type="date" value="${now()}"></div>${btn('addw',0,'שמירת משקל','main')}<p>${msg}</p></div>`;
+return h+w.map((x,i)=>`<div class="row"><span>${nice(x.d)}</span><b>${x.kg} ק"ג</b>${btn('delw',i,'מחיקה')}</div>`).reverse().join('')}
+
 
 function render(){$('app').innerHTML={setup,home,cal,work,weight}[tab]();
 $('nav').style.display=tab=='setup'?'none':'';
