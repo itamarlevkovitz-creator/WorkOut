@@ -183,7 +183,8 @@ if(!l)return`<h1>האימון שלי</h1><div class="card">אין אימון ב�
 let h=`<h1>${names(l)}</h1><small>${nice(sel)} · משך משוער: כ-${mins(l)} דקות</small><div class="card top"><div class="row"><b id="clk">${end?left()+' שנ׳':'מנוחה'}</b>${[60,90,120].map(s=>btn('rest',s,s)).join('')}${btn('rest',0,'עצור')}</div></div>`;
 h+=l.map((id,i)=>{const e=E[id],lg=S.log[id]||{},n=+lg.s||g[2],dn=S.done[sel+':'+id]||[];
 const f=(k,t,v)=>`<label>${t}<input inputmode="decimal" data-id="${id}" data-k="${k}" value="${v}"></label>`;
-return`<div class="card"><h2>${e[0]}</h2><small>${e[1]} · ${M[e[5]]}</small>${art(e)}<p>${e[4]}</p><a class="yt" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(e[1].toLowerCase()+' form')}">▶ הדגמת וידאו ב-YouTube</a><div class="row">${f('w','משקל (ק״ג)',lg.w??'')}${f('s','סטים',n)}${f('r','חזרות',lg.r??g[1])}</div><div class="wrap">${Array.from({length:n},(_,j)=>btn('set',id+'-'+j,dn[j]?'✓':j+1,'set'+(dn[j]?' done':''))).join('')}</div>${S.fin[sel]?'':`<div class="row">${btn('swap',i,'אין מכונה / החלף לתרגיל חלופי')}</div>`}</div>`}).join('');
+return`<div class="card"><h2>${e[0]}</h2><small>${e[1]} · ${M[e[5]]}</small>${art(e)}<p>${e[4]}</p><a class="yt" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(e[1].toLowerCase()+' form')}">▶ הדגמת וידאו ב-YouTube</a><div class="row">${e[0].includes('שניות')?`${f('s','סטים',n)}${f('r','זמן (שניות)',lg.r??g[1])}`:`${f('w','משקל (ק"ג)',lg.w??'')}${f('s','סטים',n)}${f('r','חזרות',lg.r??g[1])}`}</div>
+${S.fin[sel]?'':`<div class="row">${btn('swap',i,'אין מכונה / החלף לתרגיל חלופי')}</div>`}</div>`}).join('');
 return h+actions(sel)}
 
 function weight(){const w=S.w;let h='<h1>מעקב משקל גוף</h1>';
